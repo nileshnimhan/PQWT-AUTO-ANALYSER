@@ -39,6 +39,10 @@ jobs:
           cp -a "$PROJECT_DIR"/. "$GITHUB_WORKSPACE"/
           test -f "$GITHUB_WORKSPACE/app/build.gradle"
 
+      - name: Align Java and Kotlin JVM targets to 17
+        run: |
+          python3 -c 'from pathlib import Path; p=Path("app/build.gradle"); s=p.read_text(); marker="android {"; assert marker in s, "android block missing"; patch="android {\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }\n    kotlinOptions {\n        jvmTarget = \\"17\\"\n    }\n"; p.write_text(s.replace(marker, patch, 1)); print("Java/Kotlin targets set to 17")'
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
